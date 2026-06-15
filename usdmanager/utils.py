@@ -20,7 +20,6 @@ import importlib
 import logging
 import os
 import re
-import sys
 import math
 import subprocess
 import tempfile
@@ -365,7 +364,7 @@ def usdcat(inputFile, outputFile, format=None):
         cmd += ['--usdFormat', format]
     logger.debug(subprocess.list2cmdline(cmd))
     try:
-        subprocess.check_output(cmd, stderr=subprocess.STDOUT)
+        subprocess.check_output(cmd, stderr=subprocess.STDOUT, universal_newlines=True)
     except subprocess.CalledProcessError as e:
         raise OSError("Failed to convert file {}: {}".format(inputFile, e.output))
 
@@ -389,7 +388,7 @@ def usdzip(inputs, dest):
     cmd.append(dest)
     logger.debug(subprocess.list2cmdline(cmd))
     try:
-        subprocess.check_output(cmd, stderr=subprocess.STDOUT)
+        subprocess.check_output(cmd, stderr=subprocess.STDOUT, universal_newlines=True)
     except subprocess.CalledProcessError as e:
         raise OSError("Failed to zip: {}".format(e.output))
 
@@ -505,19 +504,34 @@ def isUsdCrate(path):
         return f.read(8).decode("utf-8") == "PXR-USDC"
 
 
-def isPy3():
-    """ Check if the application is running Python 3.
-    
+def flagValue(flag):
+    """ Return the integer value of a Qt enum or OR-combined flags.
+
+    Some PySide2 builds (notably those that expose Qt enums as Python `enum`
+    objects rather than shiboken C++ enums) will not implicitly convert a flag to
+    the plain `int` that a Qt method signature declares (e.g. the `flags` argument
+    of `QPainter.drawText(x, y, w, h, flags, text)`), raising
+    "object cannot be interpreted as an integer." Use this to get a real `int`.
+
+    :Parameters:
+        flag
+            A Qt enum value or OR-combined flags.
     :Returns:
-        If the application is running Python 3.
+        The integer value of the flag.
     :Rtype:
-        `bool`
+        `int`
     """
-    return sys.version_info[0] == 3
+    try:
+        # Python enum-based bindings.
+        return flag.value
+    except AttributeError:
+        # shiboken C++ enums.
+        return int(flag)
 
 
 def round(value, decimals=0):
-    """ Python 2/3 compatible rounding function. Lifted from
+    """ Round half away from zero (round-half-up), unlike Python 3's built-in
+    round, which uses banker's rounding (round-half-to-even). Lifted from
     http://python3porting.com/differences.html#rounding-behavior
 
     :Parameters:

@@ -13,18 +13,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-from __future__ import absolute_import, division, print_function
-
 from setuptools import setup, find_packages
 from glob import glob
 
 
 PACKAGE = "usdmanager"
-import sys
-if sys.version_info[0] < 3:
-    execfile("{}/version.py".format(PACKAGE))
-else:
-    exec(open("{}/version.py".format(PACKAGE)).read())
+exec(open("{}/version.py".format(PACKAGE)).read())
 VERSION = __version__
 
 
@@ -45,7 +39,8 @@ setup(
         "Natural Language :: English",
         "Operating System :: POSIX",
         "Programming Language :: Python",
-        "Programming Language :: Python :: 2",
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.11",
         "License :: OSI Approved :: Apache Software License",
     ],
     packages=find_packages(),
@@ -69,7 +64,7 @@ setup(
     scripts=glob("scripts/*"),
     install_requires=[
         "crystal_small",  # Default icons
-        "Qt.py>=1.1",
+        "Qt.py>=1.1",  # A Qt binding (e.g. PySide2>=5.15) must be installed separately; Qt.py does not pull one in.
         "setuptools",  # For pkg_resources
     ],
     setup_requires=[

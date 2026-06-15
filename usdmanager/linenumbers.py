@@ -17,15 +17,15 @@
 Line numbers widget for optimized display of line numbers on the left side of
 a text widget.
 """
-from __future__ import division
-
 from Qt import QtCore
 from Qt.QtCore import QRect, QSize, Slot
 from Qt.QtGui import QColor, QFont, QPainter, QTextCharFormat, QTextFormat
 from Qt.QtWidgets import QTextEdit, QWidget
 
-# Shadow round for Python 3 compatibility
+# Shadow the built-in round with our round-half-up helper (Python 3's built-in
+# uses banker's rounding).
 from .utils import round as round
+from .utils import flagValue
 
 
 class PlainTextLineNumbers(QWidget):
@@ -196,21 +196,23 @@ class PlainTextLineNumbers(QWidget):
         bottom = round(geo.bottom())
         width = self.width() - 3  # 3 is magic padding number
         height = round(geo.height())
-        flags = QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter
+        # flagValue(): the QPainter.drawText(x, y, w, h, flags, text) overload takes a plain
+        # int for flags, and PySide2 will not implicitly coerce a Qt alignment flag to one.
+        flags = flagValue(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
         font = painter.font()
 
         # Shrink the line numbers if we zoom out so numbers don't overlap, but don't increase the size, since we don't
         # (yet) account for that in this widget's width, leading to larger numbers cutting off the leading digits.
         size = max(1, min(width, height - 3))
         if size < font.pointSize():
-            font.setPointSize(size)
+            font.setPointSize(int(size))
 
         while block.isValid() and top <= event.rect().bottom():
             if block.isVisible() and bottom >= event.rect().top():
                 # Make the line number for the selected line bold.
                 font.setBold(block == currBlock)
                 painter.setFont(font)
-                painter.drawText(0, top, width, height, flags, str(blockNumber))
+                painter.drawText(0, int(top), width, int(height), flags, str(blockNumber))
 
             block = block.next()
             top = bottom
@@ -292,14 +294,15 @@ class LineNumbers(PlainTextLineNumbers):
 
         width = self.width() - 3  # 3 is magic padding number
         height = textWidget.fontMetrics().height()
-        flags = QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter
+        # flagValue(): see note above; drawText's int-coordinate overload needs an int flags value.
+        flags = flagValue(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
         font = painter.font()
 
         # Shrink the line numbers if we zoom out so numbers don't overlap, but don't increase the size, since we don't
         # (yet) account for that in this widget's width, leading to larger numbers cutting off the leading digits.
         size = max(1, min(width, height - 3))
         if size < font.pointSize():
-            font.setPointSize(size)
+            font.setPointSize(int(size))
 
         # Find roughly the current top-most visible block.
         block = doc.begin()
@@ -320,7 +323,7 @@ class LineNumbers(PlainTextLineNumbers):
             # Make the line number for the selected line bold.
             font.setBold(block == currBlock)
             painter.setFont(font)
-            painter.drawText(0, yPos - vScrollPos, width, height, flags, str(currLine))
+            painter.drawText(0, int(yPos - vScrollPos), width, int(height), flags, str(currLine))
 
             # Go to the next block.
             block = block.next()

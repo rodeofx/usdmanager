@@ -313,16 +313,16 @@ class UsdParser(UsdAsciiParser):
             self.icon = UsdAsciiParser.icon
 
     def read(self, path):
-        with open(path) as f:
-            # Read in the first line. If it's a binary USD file,
-            # convert it to a temp ASCII file for viewing/editing.
-            if f.readline().startswith("PXR-USDC"):
-                self.setBinary(True)
-                return self.parent().readBinaryFile(path, UsdCrateParser)
+        # Check the magic bytes in binary mode first. If it's a binary USD file,
+        # convert it to a temp ASCII file for viewing/editing. Opening a crate
+        # file in text mode would raise a UnicodeDecodeError on Python 3.
+        if utils.isUsdCrate(path):
+            self.setBinary(True)
+            return self.parent().readBinaryFile(path, UsdCrateParser)
 
-            self.setBinary(False)
-            # Read in the full file.
-            f.seek(0)
+        self.setBinary(False)
+        # Read in the full file.
+        with open(path) as f:
             return f.readlines()
 
     def write(self, *args, **kwargs):

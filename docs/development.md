@@ -131,11 +131,15 @@ is installed via pip (already part of the default setup) or install them to a di
 of the directories listed by `Qt.QtGui.QIcon.themeSearchPaths()` (e.g. /usr/share/icons/crystal_project).
 
 Additional icons for custom plug-ins can be placed in the plugins directory and then added to the
-[usdmanager/plugins/images.qrc](https://github.com/dreamworksanimation/usdmanager/blob/master/usdmanager/plugins/images.qrc) file. After adding a file to images.rc, run the
-following to update [usdmanager/plugins/images_rc.py](https://github.com/dreamworksanimation/usdmanager/blob/master/usdmanager/plugins/images_rc.py):
+[usdmanager/plugins/images.qrc](https://github.com/dreamworksanimation/usdmanager/blob/master/usdmanager/plugins/images.qrc) file. After adding a file to images.qrc, regenerate
+the compiled resource module [usdmanager/plugins/images_rc.py](https://github.com/dreamworksanimation/usdmanager/blob/master/usdmanager/plugins/images_rc.py) with the resource
+compiler for your Qt binding. For PySide2:
 
 ```
-pyrcc4 usdmanager/plugins/images.rc > usdmanager/plugins/images_rc.py
+pyside2-rcc usdmanager/images.qrc        -o usdmanager/images_rc.py
+pyside2-rcc usdmanager/plugins/images.qrc -o usdmanager/plugins/images_rc.py
 ```
 
-If using pyrcc4, be sure to replace PyQt4 with Qt in the images_rc.py's import line.
+The generated files import the binding directly (e.g. `from PySide2 import QtCore`). Because the app
+loads them through the Qt.py compatibility shim, change that import line in each generated file to
+`from Qt import QtCore`.

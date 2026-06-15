@@ -63,7 +63,7 @@ copyright = u'2019, DreamWorks Animation'
 # |version| and |release|, also used in various other places throughout the
 # built documents.
 #
-execfile("../usdmanager/version.py")
+exec(open("../usdmanager/version.py").read())
 # The short X.Y version.
 version = __version__
 # The full version, including alpha/beta/rc tags.
